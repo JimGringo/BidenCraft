@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "bidencraft:block/muddy_dirt_bottom",
+    "side": "bidencraft:block/muddy_dirt_side",
+    "top": "bidencraft:block/muddy_dirt_top"
+  }
+}

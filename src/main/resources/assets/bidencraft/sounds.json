@@ -1,0 +1,47 @@
+{
+  "sinking_in_meat": {
+    "subtitle": "sounds.bidencraft.sinking_in_meat",
+    "sounds": [
+      {
+        "name": "bidencraft:sinking_in_meat-01",
+        "attenuation_distance": 6,
+        "volume": 1
+      },
+      {
+        "name": "bidencraft:sinking_in_meat-02",
+        "attenuation_distance": 6,
+        "volume": 1
+      },
+      {
+        "name": "bidencraft:sinking_in_meat-03",
+        "attenuation_distance": 6,
+        "volume": 1
+      },
+      {
+        "name": "bidencraft:sinking_in_meat-04",
+        "attenuation_distance": 6,
+        "volume": 1
+      },
+      {
+        "name": "bidencraft:sinking_in_meat-05",
+        "attenuation_distance": 6,
+        "volume": 1
+      },
+      {
+        "name": "bidencraft:sinking_in_meat-06",
+        "attenuation_distance": 6,
+        "volume": 1
+      },
+      {
+        "name": "bidencraft:sinking_in_meat-07",
+        "attenuation_distance": 6,
+        "volume": 1
+      },
+      {
+        "name": "bidencraft:sinking_in_meat-08",
+        "attenuation_distance": 6,
+        "volume": 1
+      }
+    ]
+  }
+}

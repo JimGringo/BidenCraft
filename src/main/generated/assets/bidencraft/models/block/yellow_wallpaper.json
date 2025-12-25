@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bidencraft:block/yellow_wallpaper_top",
+    "side": "bidencraft:block/yellow_wallpaper_side"
+  }
+}
