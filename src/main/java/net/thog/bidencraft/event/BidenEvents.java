@@ -6,6 +6,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import net.thog.bidencraft.dimension.BidenDimensions;
 import net.thog.bidencraft.effect.BidenEffects;
 import net.thog.bidencraft.entity.player.InHotDogBlock;
 
@@ -39,7 +40,7 @@ public class BidenEvents {
     }
 
     public static void teleportToHotDogDimension(ServerPlayerEntity player){
-        ServerWorld dimension = player.getServer().getWorld(World.END);
+        ServerWorld dimension = player.getServer().getWorld(BidenDimensions.BIDEN_LEVEL_KEY);
 
         if (dimension == null) {
             return;

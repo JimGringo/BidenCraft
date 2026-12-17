@@ -2,10 +2,11 @@ package net.thog.bidencraft;
 
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
-import net.thog.bidencraft.datagen.BidenBlockTagProvider;
-import net.thog.bidencraft.datagen.BidenItemTagProvider;
-import net.thog.bidencraft.datagen.BidenLootTableProvider;
-import net.thog.bidencraft.datagen.BidenModelProvider;
+import net.minecraft.registry.RegistryBuilder;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.thog.bidencraft.datagen.*;
+import net.thog.bidencraft.dimension.BidenDimensions;
 
 public class BidenCraftDataGenerator implements DataGeneratorEntrypoint {
 	@Override
@@ -15,5 +16,12 @@ public class BidenCraftDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider(BidenBlockTagProvider::new);
 		pack.addProvider(BidenModelProvider::new);
 		pack.addProvider(BidenLootTableProvider::new);
+		pack.addProvider(BidenWorldGenerator::new);
+	}
+
+	@Override
+	public void buildRegistry(RegistryBuilder registryBuilder) {
+		DataGeneratorEntrypoint.super.buildRegistry(registryBuilder);
+		registryBuilder.addRegistry(RegistryKeys.DIMENSION_TYPE, BidenDimensions::bootstrapType);
 	}
 }
