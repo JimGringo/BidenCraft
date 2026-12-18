@@ -10,7 +10,7 @@ public class InHotDogBlock {
     public static boolean isPlayerHeadInsideHotDog(PlayerEntity player){
         BlockPos headPos = BlockPos.ofFloored(player.getX(), player.getEyeY(), player.getZ());
 
-        var world = player.getWorld();
+        var world = player.getEntityWorld();
         var state = world.getBlockState(headPos);
         return state.isOf(BidenBlocks.HOT_DOG_MEAT_BLOCK);
     }

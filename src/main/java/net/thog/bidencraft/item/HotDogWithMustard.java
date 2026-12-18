@@ -16,7 +16,7 @@ public class HotDogWithMustard extends Item {
     public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
         ItemStack result = super.finishUsing(stack, world, user);
 
-        if(!world.isClient){
+        if(!world.isClient()){
             user.addStatusEffect(new StatusEffectInstance(BidenEffects.SinkInHotDog, 200, 0, false, false, false));
         }
 

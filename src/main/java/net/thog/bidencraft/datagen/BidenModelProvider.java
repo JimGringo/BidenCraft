@@ -1,11 +1,11 @@
 package net.thog.bidencraft.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
-import net.minecraft.data.client.BlockStateModelGenerator;
-import net.minecraft.data.client.ItemModelGenerator;
-import net.minecraft.data.client.Models;
-import net.minecraft.data.client.TexturedModel;
+import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
+import net.minecraft.client.data.BlockStateModelGenerator;
+import net.minecraft.client.data.ItemModelGenerator;
+import net.minecraft.client.data.Models;
+import net.minecraft.client.data.TexturedModel;
 import net.thog.bidencraft.BidenCraft;
 import net.thog.bidencraft.block.BidenBlocks;
 import net.thog.bidencraft.item.BidenItems;
@@ -23,6 +23,7 @@ public class BidenModelProvider extends FabricModelProvider {
         blockStateModelGenerator.registerSimpleCubeAll(BidenBlocks.DAMP_CARPET);
         blockStateModelGenerator.registerSimpleCubeAll(BidenBlocks.GOLDEN_LEAVES);
         blockStateModelGenerator.registerSimpleCubeAll(BidenBlocks.HOT_DOG_MEAT_BLOCK);
+        blockStateModelGenerator.registerSimpleCubeAll(BidenBlocks.SKYLINE_WINDOW);
 
     }
 

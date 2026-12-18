@@ -3,6 +3,7 @@ package net.thog.bidencraft.block.custom;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.*;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -24,7 +25,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class HotDogMeatBlock extends Block {
-    public static final MapCodec<PowderSnowBlock> CODEC = createCodec(PowderSnowBlock::new);
+    public static final MapCodec<HotDogMeatBlock> CODEC = createCodec(HotDogMeatBlock::new);
 
     private static final int SINK_SOUND_INTERVAL = 20;
     private static final Map<UUID, Long> LAST_SINK_SOUND_TICK = new HashMap<>();
@@ -34,7 +35,7 @@ public class HotDogMeatBlock extends Block {
     }
 
     @Override
-    public MapCodec<PowderSnowBlock> getCodec() {
+    public MapCodec<HotDogMeatBlock> getCodec() {
         return CODEC;
     }
 
@@ -44,14 +45,14 @@ public class HotDogMeatBlock extends Block {
     }
 
     @Override
-    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+    protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         if ((entity instanceof LivingEntity living) && entity.getBlockStateAtPos().isOf(this)){
             living.slowMovement(state, new Vec3d(.4f, .25f, .4f));
-            if (!world.isClient && entity instanceof ServerPlayerEntity player){
+            if (!world.isClient() && entity instanceof ServerPlayerEntity player){
                 UUID id = player.getUuid();
                 long now = world.getTime();
                 Long last = LAST_SINK_SOUND_TICK.get(id);
-                if (last == null || now - last >= SINK_SOUND_INTERVAL) {
+                if (last == null || now < last || now - last >= SINK_SOUND_INTERVAL) {
                     world.playSound(
                             null,
                             pos.getX(), pos.getY(), pos.getZ(),
@@ -81,7 +82,7 @@ public class HotDogMeatBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getCullingShape(BlockState state, BlockView world, BlockPos pos) {
+    protected VoxelShape getCullingShape(BlockState state) {
         return VoxelShapes.empty();
     }
 
@@ -90,6 +91,9 @@ public class HotDogMeatBlock extends Block {
         return VoxelShapes.fullCube();
     }
 
+    public static void clearSoundCooldowns(){
+        LAST_SINK_SOUND_TICK.clear();
+    }
     public static boolean canWalkOnMeat(Entity entity) {
         if (entity.getType().isIn(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS)) {
             return true;

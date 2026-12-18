@@ -1,5 +1,13 @@
 {
   "asset_id": "bidencraft:cat_box",
+  "author": {
+    "color": "gray",
+    "translate": "painting.bidencraft.cat_box.author"
+  },
   "height": 4,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.bidencraft.cat_box.title"
+  },
   "width": 4
 }

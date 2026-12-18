@@ -2,6 +2,7 @@ package net.thog.bidencraft;
 
 import net.fabricmc.api.ModInitializer;
 import net.thog.bidencraft.block.BidenBlocks;
+import net.thog.bidencraft.block.entity.BidenBlockEntities;
 import net.thog.bidencraft.command.BidenCommands;
 import net.thog.bidencraft.effect.BidenEffects;
 import net.thog.bidencraft.event.BidenEvents;
@@ -21,6 +22,7 @@ public class BidenCraft implements ModInitializer {
 		BidenEffects.registerEffects();
 		BidenItems.registerBidenItems();
 		BidenBlocks.registerBidenBlocks();
+		BidenBlockEntities.registerBlockEntities();
 		BidenCommands.registerCommands();
 		BidenEvents.registerBidenEvents();
 		BidenSounds.registerSounds();

@@ -3,7 +3,10 @@ package net.thog.bidencraft;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.registry.RegistryBuilder;
+<<<<<<< Updated upstream
 import net.minecraft.registry.RegistryKey;
+=======
+>>>>>>> Stashed changes
 import net.minecraft.registry.RegistryKeys;
 import net.thog.bidencraft.datagen.*;
 import net.thog.bidencraft.dimension.BidenDimensions;

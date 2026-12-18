@@ -14,7 +14,11 @@ public class BidenWorldGenerator extends FabricDynamicRegistryProvider {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup registries, Entries entries) {
+<<<<<<< Updated upstream
         entries.addAll(registries.getWrapperOrThrow(RegistryKeys.DIMENSION_TYPE));
+=======
+        entries.addAll(registries.getOrThrow(RegistryKeys.DIMENSION_TYPE));
+>>>>>>> Stashed changes
     }
 
     @Override

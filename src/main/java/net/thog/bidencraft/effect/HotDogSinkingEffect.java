@@ -3,6 +3,7 @@ package net.thog.bidencraft.effect;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
+import net.minecraft.server.world.ServerWorld;
 
 public class HotDogSinkingEffect extends StatusEffect {
     protected HotDogSinkingEffect(StatusEffectCategory category, int color) {
@@ -10,8 +11,8 @@ public class HotDogSinkingEffect extends StatusEffect {
     }
 
     @Override
-    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
-        return super.applyUpdateEffect(entity, amplifier);
+    public boolean applyUpdateEffect(ServerWorld world, LivingEntity entity, int amplifier) {
+        return super.applyUpdateEffect(world, entity, amplifier);
     }
 
     @Override

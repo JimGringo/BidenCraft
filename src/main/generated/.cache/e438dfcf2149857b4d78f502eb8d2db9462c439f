@@ -1,2 +1,8 @@
+<<<<<<< Updated upstream
 // 1.21.1	2026-01-11T16:42:19.1418595	BidenCraft/Block Loot Tables
 cc0fcf6b204bc32394e813990c0b068ecbbb5190 data\bidencraft\loot_table\blocks\muddy_dirt.json
+=======
+// 1.21.11	-999999999-01-01T00:00:00	BidenCraft/Block Loot Tables
+cc0fcf6b204bc32394e813990c0b068ecbbb5190 data/bidencraft/loot_table/blocks/muddy_dirt.json
+33626c709c6d2e9516bd0025774b2accfa4088eb data/bidencraft/loot_table/blocks/skyline_window.json
+>>>>>>> Stashed changes

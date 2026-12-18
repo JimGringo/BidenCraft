@@ -15,5 +15,6 @@ public class BidenLootTableProvider extends FabricBlockLootTableProvider {
     @Override
     public void generate() {
         addDrop(BidenBlocks.MUDDY_DIRT);
+        addDrop(BidenBlocks.SKYLINE_WINDOW);
     }
 }
