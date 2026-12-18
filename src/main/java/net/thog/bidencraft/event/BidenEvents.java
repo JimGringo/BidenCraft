@@ -4,19 +4,11 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-<<<<<<< Updated upstream
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameMode;
-import net.minecraft.world.World;
-import net.thog.bidencraft.dimension.BidenDimensions;
-import net.thog.bidencraft.effect.BidenEffects;
-=======
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.Heightmap;
 import net.thog.bidencraft.block.custom.HotDogMeatBlock;
 import net.thog.bidencraft.dimension.BidenDimensions;
->>>>>>> Stashed changes
 import net.thog.bidencraft.entity.player.InHotDogBlock;
 
 import java.util.HashMap;
@@ -55,11 +47,7 @@ public class BidenEvents {
     }
 
     public static void teleportToHotDogDimension(ServerPlayerEntity player){
-<<<<<<< Updated upstream
-        ServerWorld dimension = player.getServer().getWorld(BidenDimensions.BIDEN_LEVEL_KEY);
-=======
         ServerWorld dimension = player.getEntityWorld().getServer().getWorld(BidenDimensions.BIDEN_LEVEL_KEY);
->>>>>>> Stashed changes
 
         if (dimension == null) {
             return;

@@ -1,9 +1,5 @@
 {
-<<<<<<< Updated upstream
-  "type": "minecraft:overworld",
-=======
   "type": "bidencraft:hotdogia_type",
->>>>>>> Stashed changes
   "generator": {
     "type": "minecraft:flat",
     "settings": {
