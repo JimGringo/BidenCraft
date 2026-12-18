@@ -29,6 +29,27 @@ public class BidenRenderLayers {
                     .build()
     );
 
+    private static final RenderPipeline.Snippet PORTAL_SNIPPET = RenderPipeline.builder(RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET)
+            .withVertexShader(Identifier.of(BidenCraft.MOD_ID, "core/portal"))
+            .withFragmentShader(Identifier.of(BidenCraft.MOD_ID, "core/portal"))
+            .withSampler("Sampler0")
+            .withCull(false)
+            .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
+            .buildSnippet();
+
+    public static final RenderPipeline PORTAL_PIPELINE = RenderPipelines.register(
+            RenderPipeline.builder(PORTAL_SNIPPET)
+                    .withLocation(Identifier.of(BidenCraft.MOD_ID, "pipeline/portal"))
+                    .build()
+    );
+
+    public static final RenderPipeline PORTAL_NEAR_PIPELINE = RenderPipelines.register(
+            RenderPipeline.builder(PORTAL_SNIPPET)
+                    .withLocation(Identifier.of(BidenCraft.MOD_ID, "pipeline/portal_near"))
+                    .withShaderDefine("PORTAL_NEAR")
+                    .build()
+    );
+
     public static void init() {
     }
 }

@@ -10,7 +10,8 @@ public class BidenCommands {
                                                      registrationEnvironment) -> {
             commandDispatcher
                     .register(CommandManager.literal("bidencraft")
-                            .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)));
+                            .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
+                            .then(PortalCommand.build()));
         }));
     }
 }

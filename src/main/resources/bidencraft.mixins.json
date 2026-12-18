@@ -6,8 +6,12 @@
 
 	],
 	"client": [
+		"CloudRendererPortalMixin",
 		"ObscureSkyInBlock",
-		"FogRendererMixin"
+		"FogRendererMixin",
+		"GameRendererPortalMixin",
+		"MinecraftClientPortalMixin",
+		"WorldRendererPortalMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

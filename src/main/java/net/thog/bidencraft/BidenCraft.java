@@ -8,6 +8,7 @@ import net.thog.bidencraft.effect.BidenEffects;
 import net.thog.bidencraft.event.BidenEvents;
 import net.thog.bidencraft.item.BidenItemGroups;
 import net.thog.bidencraft.item.BidenItems;
+import net.thog.bidencraft.portal.BidenPortals;
 import net.thog.bidencraft.sound.BidenSounds;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +24,7 @@ public class BidenCraft implements ModInitializer {
 		BidenItems.registerBidenItems();
 		BidenBlocks.registerBidenBlocks();
 		BidenBlockEntities.registerBlockEntities();
+		BidenPortals.registerPortals();
 		BidenCommands.registerCommands();
 		BidenEvents.registerBidenEvents();
 		BidenSounds.registerSounds();
