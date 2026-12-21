@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererPortalMixin {
@@ -60,6 +61,12 @@ public abstract class GameRendererPortalMixin {
         if (PortalCrossing.update(player, this.client.world, eye)) {
             this.updateCamera(tickCounter);
         }
+    }
+
+    @Inject(method = "getCamera", at = @At("HEAD"), cancellable = true)
+    private void bidencraft$portalCamera(CallbackInfoReturnable<Camera> cir) {
+        Camera portalCamera = PortalRenderer.getShaderCamera();
+        if (portalCamera != null) cir.setReturnValue(portalCamera);
     }
 
     @Unique

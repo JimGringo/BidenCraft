@@ -1,0 +1,21 @@
+{
+	"required": true,
+	"package": "net.thog.bidencraft.mixin.iris",
+	"plugin": "net.thog.bidencraft.mixin.iris.IrisPortalPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"CameraPositionTrackerMixin",
+		"CenterDepthSamplerMixin",
+		"CommonUniformsMixin",
+		"IrisRenderingPipelineMixin",
+		"PreviousMatrixMixin",
+		"ProgramUniformsMixin",
+		"ShaderCreatorMixin",
+		"SmoothFloatMixin",
+		"SmoothedFloatMixin",
+		"SodiumProgramsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

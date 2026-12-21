@@ -15,6 +15,7 @@ import net.thog.bidencraft.BidenCraft;
 import net.thog.bidencraft.client.render.BidenRenderLayers;
 
 public class PortalView {
+    public final int index;
     public final SimpleFramebuffer framebuffer;
     public final CloudRenderer clouds = new CloudRenderer();
     public int cloudVersion = -1;
@@ -24,8 +25,10 @@ public class PortalView {
     public GpuBufferSlice skyProjectionSlice;
     public final RenderLayer layer;
     public final RenderLayer nearLayer;
+    public final RenderLayer nearShaderLayer;
 
     public PortalView(int index, int width, int height) {
+        this.index = index;
         this.framebuffer = new SimpleFramebuffer("Portal view " + index, width, height, true);
         this.projection = new RawProjectionMatrix("portal " + index);
         this.skyProjection = new RawProjectionMatrix("portal sky " + index);
@@ -36,6 +39,8 @@ public class PortalView {
                 RenderSetup.builder(BidenRenderLayers.PORTAL_PIPELINE).texture("Sampler0", texture).build());
         this.nearLayer = RenderLayer.of("bidencraft_portal_near_" + index,
                 RenderSetup.builder(BidenRenderLayers.PORTAL_NEAR_PIPELINE).texture("Sampler0", texture).build());
+        this.nearShaderLayer = RenderLayer.of("bidencraft_portal_near_shader_" + index,
+                RenderSetup.builder(BidenRenderLayers.PORTAL_NEAR_SHADER_PIPELINE).texture("Sampler0", texture).build());
     }
 
     public void resize(int width, int height) {

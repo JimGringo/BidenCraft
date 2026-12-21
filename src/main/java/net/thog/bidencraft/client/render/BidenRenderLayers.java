@@ -50,6 +50,14 @@ public class BidenRenderLayers {
                     .build()
     );
 
+    public static final RenderPipeline PORTAL_NEAR_SHADER_PIPELINE = RenderPipelines.register(
+            RenderPipeline.builder(PORTAL_SNIPPET)
+                    .withLocation(Identifier.of(BidenCraft.MOD_ID, "pipeline/portal_near_shader"))
+                    .withShaderDefine("PORTAL_NEAR")
+                    .withShaderDefine("BEHIND_HAND")
+                    .build()
+    );
+
     public static void init() {
     }
 }

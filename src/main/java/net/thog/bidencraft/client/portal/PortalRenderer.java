@@ -4,13 +4,17 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.option.TextureFilteringMode;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
@@ -23,7 +27,6 @@ import org.joml.Matrix4f;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
-import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
@@ -32,6 +35,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class PortalRenderer {
     private static final int MAX_DEPTH = 4;
@@ -48,6 +52,10 @@ public class PortalRenderer {
     private static int viewsUsed;
     @Nullable
     private static PortalView activeView;
+    @Nullable
+    private static Camera activeCamera;
+    private static List<UUID> viewPath = List.of();
+    private static boolean shaders;
 
     @FunctionalInterface
     public interface WorldPass {
@@ -65,12 +73,25 @@ public class PortalRenderer {
 
     @Nullable
     public static Framebuffer getFramebuffer() {
-        return activeView == null ? null : activeView.framebuffer;
+        return activeView == null || shaders ? null : activeView.framebuffer;
+    }
+
+    @Nullable
+    public static Camera getShaderCamera() {
+        return shaders ? activeCamera : null;
+    }
+
+    public static List<UUID> getViewPath() {
+        return viewPath;
+    }
+
+    public static int getPass() {
+        return activeView == null ? 0 : activeView.index + 1;
     }
 
     @Nullable
     public static RenderLayer getLayer(PortalEntity portal) {
-        return visibleLayers.get(portal);
+        return shaders ? null : visibleLayers.get(portal);
     }
 
     public static Vec3d eyePosition(Camera camera, Matrix4f projection) {
@@ -85,18 +106,21 @@ public class PortalRenderer {
 
     public static void render(Camera camera, Matrix4f view, Matrix4f projection, Matrix4f cullProjection,
                               boolean blockOutline, RenderTickCounter tickCounter, WorldPass world) {
+        shaders = PortalShaders.isPackInUse();
         viewsLeft = MAX_VIEWS;
         viewsUsed = 0;
-        visibleLayers = renderVisible(camera, view, projection, cullProjection, 0, tickCounter, world);
+        visibleLayers = renderVisible(camera, view, projection, cullProjection, List.of(), tickCounter, world);
         world.render(camera, view, projection, cullProjection, blockOutline);
+        if (shaders) drawPortals(visibleLayers, camera, view);
         visibleLayers = Map.of();
     }
 
     private static Map<PortalEntity, RenderLayer> renderVisible(Camera camera, Matrix4f view, Matrix4f projection, Matrix4f cullProjection,
-                                                                int depth, RenderTickCounter tickCounter, WorldPass world) {
-        if (depth >= MAX_DEPTH || viewsLeft == 0) return Map.of();
+                                                                List<UUID> path, RenderTickCounter tickCounter, WorldPass world) {
+        if (path.size() >= MAX_DEPTH || viewsLeft == 0) return Map.of();
 
-        Vec3d eye = eyePosition(camera, projection);
+        Matrix4f bobbing = shaders ? new Matrix4f(view).rotate(camera.getRotation()) : new Matrix4f();
+        Vec3d eye = eyePosition(camera, new Matrix4f(projection).mul(bobbing));
         List<PortalEntity> portals = findVisible(camera, eye, view, cullProjection);
         if (portals.size() > viewsLeft) portals = portals.subList(0, viewsLeft);
         viewsLeft -= portals.size();
@@ -104,14 +128,18 @@ public class PortalRenderer {
         Map<PortalEntity, RenderLayer> layers = new HashMap<>();
         for (PortalEntity portal : portals) {
             Camera portalCamera = new PortalCamera(camera, portal.getTransform());
-            Matrix4f portalView = new Matrix4f().rotation(portalCamera.getRotation().conjugate(new Quaternionf()));
+            Matrix4f portalView = new Matrix4f(bobbing).rotate(portalCamera.getRotation().conjugate(new Quaternionf()));
             Matrix4f portalCull = cropToPortal(portal, camera.getCameraPos(), view, projection, cullProjection);
+            List<UUID> portalPath = new ArrayList<>(path);
+            portalPath.add(portal.getUuid());
             Map<PortalEntity, RenderLayer> nested =
-                    renderVisible(portalCamera, portalView, projection, portalCull, depth + 1, tickCounter, world);
+                    renderVisible(portalCamera, portalView, projection, portalCull, portalPath, tickCounter, world);
 
             PortalView target = nextView();
-            renderView(target, portal, portalCamera, portalView, projection, portalCull, nested, tickCounter, world);
-            layers.put(portal, isNear(portal, eye) ? target.nearLayer : target.layer);
+            viewPath = portalPath;
+            renderView(target, portal, portalCamera, portal.getTransform().position(eye), portalView, projection, portalCull, nested, tickCounter, world);
+            viewPath = List.of();
+            layers.put(portal, !isNear(portal, eye) ? target.layer : shaders ? target.nearShaderLayer : target.nearLayer);
         }
         return layers;
     }
@@ -148,7 +176,7 @@ public class PortalRenderer {
         return view;
     }
 
-    private static void renderView(PortalView target, PortalEntity portal, Camera camera, Matrix4f view, Matrix4f projection, Matrix4f cullProjection,
+    private static void renderView(PortalView target, PortalEntity portal, Camera camera, Vec3d eye, Matrix4f view, Matrix4f projection, Matrix4f cullProjection,
                                    Map<PortalEntity, RenderLayer> layers, RenderTickCounter tickCounter, WorldPass world) {
         MinecraftClient client = MinecraftClient.getInstance();
         GpuBuffer savedSettings = RenderSystem.getGlobalSettingsUniform();
@@ -160,8 +188,21 @@ public class PortalRenderer {
         Quaternionf savedOrientation = state.orientation;
         boolean savedCulling = client.chunkCullingEnabled;
 
-        Matrix4f clipped = clipBehind(projection, view, camera.getCameraPos(), eyePosition(camera, projection),
+        Vector4f plane = clipPlane(view, camera.getCameraPos(), eye,
                 portal.getDestinationCenter(), portal.getDestinationFacing());
+        Matrix4f clipped = shaders ? projection : clipBehind(projection, plane);
+        if (shaders) {
+            PortalShaders.setClip(plane == null ? null : new Matrix4f(projection).invert().transpose().transform(plane),
+                    target.framebuffer.textureWidth, target.framebuffer.textureHeight);
+            Matrix4f viewProjection = new Matrix4f(projection).mul(view);
+            Vec3d center = portal.getDestinationCenter().subtract(camera.getCameraPos());
+            Vec3d side = Vec3d.of(PortalTransform.right(portal.getDestinationFacing()).getVector()).multiply(portal.getPortalWidth() / 2.0);
+            PortalShaders.setOpening(
+                    viewProjection.transform(new Vector4f(center.toVector3f(), 1.0F)),
+                    viewProjection.transform(new Vector4f(side.toVector3f(), 0.0F)),
+                    viewProjection.transform(new Vector4f(0.0F, portal.getPortalHeight() / 2.0F, 0.0F, 0.0F)),
+                    target.framebuffer.textureWidth, target.framebuffer.textureHeight);
+        }
 
         target.globalSettings.set(
                 target.framebuffer.textureWidth,
@@ -180,11 +221,20 @@ public class PortalRenderer {
         state.orientation = new Quaternionf(camera.getRotation());
         client.chunkCullingEnabled = false;
         activeView = target;
+        activeCamera = camera;
         visibleLayers = layers;
         try {
             world.render(camera, view, clipped, cullProjection, false);
+            if (shaders) {
+                drawPortals(layers, camera, view);
+                RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
+                        client.getFramebuffer().getColorAttachment(), target.framebuffer.getColorAttachment(),
+                        0, 0, 0, 0, 0, target.framebuffer.textureWidth, target.framebuffer.textureHeight);
+            }
         } finally {
+            PortalShaders.setClip(null, 1, 1);
             activeView = null;
+            activeCamera = null;
             visibleLayers = Map.of();
             client.chunkCullingEnabled = savedCulling;
             state.pos = savedPos;
@@ -193,6 +243,23 @@ public class PortalRenderer {
             RenderSystem.setProjectionMatrix(savedProjection, savedType);
             RenderSystem.setGlobalSettingsUniform(savedSettings);
         }
+    }
+
+    private static void drawPortals(Map<PortalEntity, RenderLayer> layers, Camera camera, Matrix4f view) {
+        Vec3d pos = camera.getCameraPos();
+        RenderSystem.getModelViewStack().pushMatrix().set(view);
+        for (Map.Entry<PortalEntity, RenderLayer> entry : layers.entrySet()) {
+            PortalEntity portal = entry.getKey();
+            Vec3d center = portal.getEntityPos().subtract(pos);
+            Vec3d side = Vec3d.of(PortalTransform.right(portal.getFacing()).getVector()).multiply(portal.getPortalWidth() / 2.0);
+            BufferBuilder vertices = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
+            for (int i = 0; i < 4; i++) {
+                Vec3d corner = center.add(side.multiply(i == 0 || i == 3 ? -1.0 : 1.0)).add(0.0, i < 2 ? 0.0 : portal.getPortalHeight(), 0.0);
+                vertices.vertex((float) corner.x, (float) corner.y, (float) corner.z);
+            }
+            entry.getValue().draw(vertices.end());
+        }
+        RenderSystem.getModelViewStack().popMatrix();
     }
 
     public static Runnable withSkyProjection(Runnable sky) {
@@ -206,15 +273,19 @@ public class PortalRenderer {
         };
     }
 
-    private static Matrix4f clipBehind(Matrix4f projection, Matrix4f view, Vec3d cameraPos, Vec3d eye, Vec3d planePoint, Direction facing) {
+    @Nullable
+    private static Vector4f clipPlane(Matrix4f view, Vec3d cameraPos, Vec3d eye, Vec3d planePoint, Direction facing) {
         Vec3d normal = Vec3d.of(facing.getVector());
-        if (eye.subtract(planePoint).dotProduct(normal) > -MIN_CLIP_DISTANCE) return new Matrix4f(projection);
+        if (eye.subtract(planePoint).dotProduct(normal) > -MIN_CLIP_DISTANCE) return null;
 
         double distance = cameraPos.subtract(planePoint).dotProduct(normal) + SEAM_OVERLAP;
+        return new Matrix4f(view).invert().transpose().transform(new Vector4f(normal.toVector3f(), (float) distance));
+    }
+
+    private static Matrix4f clipBehind(Matrix4f projection, @Nullable Vector4f plane) {
+        if (plane == null) return new Matrix4f(projection);
 
         Matrix4f inverse = new Matrix4f(projection).invert();
-        Vector3f viewNormal = view.transformDirection(normal.toVector3f());
-        Vector4f plane = new Vector4f(viewNormal, (float) distance);
         Vector4f clipPlane = inverse.transpose(new Matrix4f()).transform(new Vector4f(plane));
         Vector4f corner = inverse.transform(new Vector4f(Math.signum(clipPlane.x), Math.signum(clipPlane.y), 1.0F, 1.0F));
         plane.mul(2.0F / plane.dot(corner));

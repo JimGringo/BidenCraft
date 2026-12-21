@@ -28,7 +28,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Mixin(WorldRenderer.class)
-public class WorldRendererPortalMixin {
+public abstract class WorldRendererPortalMixin {
     @Unique
     private static final boolean bidencraft$SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
 
@@ -48,6 +48,9 @@ public class WorldRendererPortalMixin {
     @Unique
     private List<ChunkBuilder.BuiltChunk> bidencraft$savedNearbyChunks;
 
+    @Shadow
+    public abstract void scheduleTerrainUpdate();
+
     @Inject(method = "updateCamera", at = @At("HEAD"), cancellable = true)
     private void bidencraft$findPortalChunks(Camera camera, Frustum frustum, boolean spectator, CallbackInfo ci) {
         if (bidencraft$SODIUM || !PortalRenderer.isRenderingView()) return;
@@ -62,6 +65,11 @@ public class WorldRendererPortalMixin {
         Vec3d pos = camera.getCameraPos();
         this.builtChunks.sort(Comparator.comparingDouble(chunk -> chunk.getBoundingBox().getCenter().squaredDistanceTo(pos)));
         ci.cancel();
+    }
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void bidencraft$refreshSodiumChunks(CallbackInfo ci) {
+        if (bidencraft$SODIUM && PortalRenderer.isRenderingView()) this.scheduleTerrainUpdate();
     }
 
     @Inject(method = "render", at = @At("RETURN"))
