@@ -3,13 +3,17 @@
 	"package": "net.thog.bidencraft.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-
+		"EntityDungeonBlockMixin",
+		"LivingEntityDungeonBlockMixin",
+		"ParticleUtilDungeonBlockMixin",
+		"ServerPlayerDungeonBlockMixin"
 	],
 	"client": [
 		"CloudRendererPortalMixin",
 		"ObscureSkyInBlock",
 		"FogRendererMixin",
 		"GameRendererPortalMixin",
+		"InteractionManagerDungeonBlockMixin",
 		"MinecraftClientPortalMixin",
 		"WorldRendererPortalMixin"
 	],

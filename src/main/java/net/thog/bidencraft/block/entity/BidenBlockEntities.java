@@ -16,6 +16,12 @@ public class BidenBlockEntities {
             FabricBlockEntityTypeBuilder.create(SkylineWindowBlockEntity::new, BidenBlocks.SKYLINE_WINDOW).build()
     );
 
+    public static final BlockEntityType<DungeonBlockEntity> DUNGEON_BLOCK = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            Identifier.of(BidenCraft.MOD_ID, "dungeon_block"),
+            FabricBlockEntityTypeBuilder.create(DungeonBlockEntity::new, BidenBlocks.DUNGEON_BLOCK).build()
+    );
+
     public static void registerBlockEntities() {
         BidenCraft.LOGGER.info("Registering Block Entities for " + BidenCraft.MOD_ID);
     }

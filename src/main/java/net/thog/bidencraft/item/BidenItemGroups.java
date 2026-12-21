@@ -20,6 +20,7 @@ public class BidenItemGroups {
                         entries.add(BidenBlocks.GOLDEN_LEAVES);
                         entries.add(BidenBlocks.HOT_DOG_MEAT_BLOCK);
                         entries.add(BidenBlocks.SKYLINE_WINDOW);
+                        entries.add(BidenBlocks.DUNGEON_BLOCK);
                     })).build());
 
     public static final ItemGroup BIDEN_ITEMS_GROUP = Registry.register(Registries.ITEM_GROUP, Identifier.of(BidenCraft.MOD_ID, "bidems"),

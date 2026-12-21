@@ -24,6 +24,7 @@ public class BidenModelProvider extends FabricModelProvider {
         blockStateModelGenerator.registerSimpleCubeAll(BidenBlocks.GOLDEN_LEAVES);
         blockStateModelGenerator.registerSimpleCubeAll(BidenBlocks.HOT_DOG_MEAT_BLOCK);
         blockStateModelGenerator.registerSimpleCubeAll(BidenBlocks.SKYLINE_WINDOW);
+        blockStateModelGenerator.registerSimpleCubeAll(BidenBlocks.DUNGEON_BLOCK);
 
     }
 

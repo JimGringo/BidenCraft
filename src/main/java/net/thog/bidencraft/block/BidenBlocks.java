@@ -13,6 +13,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
 import net.thog.bidencraft.BidenCraft;
+import net.thog.bidencraft.block.custom.DungeonBlock;
 import net.thog.bidencraft.block.custom.HotDogMeatBlock;
 import net.thog.bidencraft.block.custom.SkylineWindowBlock;
 
@@ -46,9 +47,17 @@ public class BidenBlocks {
             );
 
     public static final Block SKYLINE_WINDOW = registerBlock("skyline_window", SkylineWindowBlock::new, AbstractBlock.Settings.create()
-            .strength(1.5f)
+            .strength(-1)
             .sounds(BlockSoundGroup.GLASS)
             .allowsSpawning(Blocks::never)
+    );
+
+    public static final Block DUNGEON_BLOCK = registerBlock("dungeon_block", DungeonBlock::new, AbstractBlock.Settings.create()
+            .strength(-1)
+            .nonOpaque()
+            .luminance(state -> state.get(DungeonBlock.LIGHT))
+            .suffocates(DungeonBlock::suffocates)
+            .blockVision(DungeonBlock::blocksVision)
     );
 
     private static Block registerBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
