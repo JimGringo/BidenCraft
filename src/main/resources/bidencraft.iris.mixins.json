@@ -5,12 +5,17 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"CameraPositionTrackerMixin",
+		"CelestialUniformsMixin",
 		"CenterDepthSamplerMixin",
+		"ClonedChunkSectionMixin",
 		"CommonUniformsMixin",
 		"IrisRenderingPipelineMixin",
+		"JcppProcessorMixin",
 		"PreviousMatrixMixin",
 		"ProgramUniformsMixin",
 		"ShaderCreatorMixin",
+		"ShadowMatricesMixin",
+		"ShadowRendererMixin",
 		"SmoothFloatMixin",
 		"SmoothedFloatMixin",
 		"SodiumProgramsMixin"

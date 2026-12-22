@@ -5,6 +5,7 @@ import net.irisshaders.iris.gl.uniform.UniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
 import net.irisshaders.iris.uniforms.CommonUniforms;
 import net.thog.bidencraft.client.portal.PortalShaders;
+import net.thog.bidencraft.client.portal.PortalSky;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,5 +17,6 @@ public class CommonUniformsMixin {
     private static void bidencraft$addClip(CallbackInfo ci, @Local(argsOnly = true) UniformHolder uniforms) {
         uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME, PortalShaders.CLIP_UNIFORM, PortalShaders::getClip);
         uniforms.uniformMatrix(UniformUpdateFrequency.PER_FRAME, PortalShaders.OPENING_UNIFORM, PortalShaders::getOpening);
+        uniforms.uniformMatrix(UniformUpdateFrequency.PER_FRAME, PortalShaders.SUN_TURN_UNIFORM, PortalSky::getTurnMatrix);
     }
 }

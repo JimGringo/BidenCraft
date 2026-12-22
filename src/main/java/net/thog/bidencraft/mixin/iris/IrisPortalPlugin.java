@@ -11,7 +11,7 @@ import java.util.Set;
 public class IrisPortalPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return FabricLoader.getInstance().isModLoaded("iris");
+        return FabricLoader.getInstance().isModLoaded(targetClassName.startsWith("net.caffeinemc.") ? "sodium" : "iris");
     }
 
     @Override

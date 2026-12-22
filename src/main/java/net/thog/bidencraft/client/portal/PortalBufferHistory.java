@@ -52,7 +52,7 @@ public class PortalBufferHistory {
         this.states.setLive(view);
     }
 
-    private static boolean isSupported() {
+    static boolean isSupported() {
         GLCapabilities gl = GL.getCapabilities();
         return gl.glCreateTextures != 0L && gl.glTextureStorage2D != 0L && gl.glCopyImageSubData != 0L && gl.glClearTexImage != 0L;
     }

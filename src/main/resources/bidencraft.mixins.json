@@ -4,17 +4,28 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"EntityDungeonBlockMixin",
+		"ItemPortalMixin",
 		"LivingEntityDungeonBlockMixin",
 		"ParticleUtilDungeonBlockMixin",
-		"ServerPlayerDungeonBlockMixin"
+		"PathNodeMakerPortalMixin",
+		"PathNodeNavigatorPortalMixin",
+		"PathPortalMixin",
+		"PlayerReachPortalMixin",
+		"ServerInteractionPortalMixin",
+		"ServerPlayerDungeonBlockMixin",
+		"WanderTargetPortalMixin"
 	],
 	"client": [
+		"ClientInteractionPortalMixin",
+		"ClientPlayerPortalMixin",
 		"CloudRendererPortalMixin",
 		"ObscureSkyInBlock",
+		"EntityRendererPortalMixin",
 		"FogRendererMixin",
 		"GameRendererPortalMixin",
 		"InteractionManagerDungeonBlockMixin",
 		"MinecraftClientPortalMixin",
+		"SkyRenderingPortalMixin",
 		"WorldRendererPortalMixin"
 	],
 	"injectors": {

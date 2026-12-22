@@ -23,6 +23,9 @@ public class PortalView {
     public final RawProjectionMatrix projection;
     public final RawProjectionMatrix skyProjection;
     public GpuBufferSlice skyProjectionSlice;
+    public final PortalScene scene = new PortalScene();
+    public RenderLayer drawLayer;
+    public boolean near;
     public final RenderLayer layer;
     public final RenderLayer nearLayer;
     public final RenderLayer nearShaderLayer;

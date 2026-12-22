@@ -8,7 +8,8 @@ import org.jspecify.annotations.Nullable;
 public class PortalEntityRenderState extends EntityRenderState {
     @Nullable
     public RenderLayer layer;
-    public Direction right = Direction.EAST;
+    public Direction facing = Direction.NORTH;
+    public boolean near;
     public float portalWidth;
     public float portalHeight;
 }

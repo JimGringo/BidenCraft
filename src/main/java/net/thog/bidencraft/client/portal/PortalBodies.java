@@ -21,7 +21,9 @@ import net.minecraft.util.math.Vec3d;
 import net.thog.bidencraft.portal.PortalEntity;
 import net.thog.bidencraft.portal.PortalMovedPayload;
 import net.thog.bidencraft.portal.PortalTransform;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,6 +35,8 @@ public class PortalBodies {
     private static final int PASSING_TICKS = 10;
     private static final double MAX_DRIFT = 0.75;
     private static final double OWN_HEAD_RADIUS = 0.75;
+    private static final double SHADOW_REACH = 64.0;
+    private static final double SHADOW_OFFSET = -0.15;
 
     private static final Map<Entity, Passing> PASSING = new HashMap<>();
     private static final List<Copy> COPIES = new ArrayList<>();
@@ -167,6 +171,67 @@ public class PortalBodies {
             matrices.pop();
         }
         COPIES.clear();
+    }
+
+    public static void submitShadows(EntityRenderManager renderer, MatrixStack matrices, CameraRenderState camera,
+                                     OrderedRenderCommandQueue queue, Vec3d light) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        for (PortalEntity portal : findPortals(client.world)) {
+            PortalTransform transform = portal.getTransform();
+            Vec3d normal = Vec3d.of(portal.getDestinationFacing().getVector());
+            Vec3d sourceLight = transform.inverse().direction(light);
+            double slope = light.dotProduct(normal);
+            if (portal.getDestinationCenter().squaredDistanceTo(camera.pos) > SHADOW_REACH * SHADOW_REACH) continue;
+
+            boolean entering = slope >= 0.02;
+            Vector3f ray = light.toVector3f().div((float) slope);
+            float plane = (float) (portal.getDestinationCenter().subtract(camera.pos).dotProduct(normal) + SHADOW_OFFSET);
+            Matrix4f flatten = new Matrix4f(
+                    1.0F - ray.x * (float) normal.x, -ray.y * (float) normal.x, -ray.z * (float) normal.x, 0.0F,
+                    0.0F, 1.0F, 0.0F, 0.0F,
+                    -ray.x * (float) normal.z, -ray.y * (float) normal.z, 1.0F - ray.z * (float) normal.z, 0.0F,
+                    ray.x * plane, ray.y * plane, ray.z * plane, 1.0F);
+            for (Entity entity : client.world.getEntities()) {
+                if (entity instanceof PortalEntity || entity.isSpectator()) continue;
+                float tickProgress = client.getRenderTickCounter().getTickProgress(!client.world.getTickManager().shouldSkipTick(entity));
+                Vec3d pos = entity.getLerpedPos(tickProgress);
+                Box box = entity.getBoundingBox().offset(pos.subtract(entity.getEntityPos()));
+                double nearest = entity == client.player ? -REACH : 0.0;
+                if (portal.distanceInFront(box.getCenter()) < nearest) continue;
+                if (entering ? !castsThrough(portal, box, sourceLight) : !box.intersects(portal.getBoundingBox())) continue;
+
+                EntityRenderState state = renderer.getAndUpdateRenderState(entity, tickProgress);
+                state.leashDatas = null;
+                Vec3d copyPos = transform.position(new Vec3d(state.x, state.y, state.z)).subtract(camera.pos);
+                matrices.push();
+                if (entering) matrices.peek().getPositionMatrix().mul(flatten);
+                matrices.peek().getPositionMatrix()
+                        .translate((float) copyPos.x, (float) copyPos.y, (float) copyPos.z)
+                        .rotateY((float) Math.toRadians(-transform.yawOffset()));
+                renderer.render(state, camera, 0.0, 0.0, 0.0, matrices, queue);
+                matrices.pop();
+            }
+        }
+    }
+
+    private static boolean castsThrough(PortalEntity portal, Box box, Vec3d light) {
+        Vec3d normal = Vec3d.of(portal.getFacing().getVector());
+        Vec3d right = Vec3d.of(PortalTransform.right(portal.getFacing()).getVector());
+        double minAcross = Double.MAX_VALUE, maxAcross = -Double.MAX_VALUE;
+        double minUp = Double.MAX_VALUE, maxUp = -Double.MAX_VALUE;
+        for (int i = 0; i < 8; i++) {
+            Vec3d corner = new Vec3d((i & 1) == 0 ? box.minX : box.maxX, (i & 2) == 0 ? box.minY : box.maxY, (i & 4) == 0 ? box.minZ : box.maxZ);
+            double distance = portal.distanceInFront(corner) / -light.dotProduct(normal);
+            if (distance > SHADOW_REACH) return false;
+            Vec3d hit = corner.add(light.multiply(distance)).subtract(portal.getEntityPos());
+            double across = hit.dotProduct(right);
+            minAcross = Math.min(minAcross, across);
+            maxAcross = Math.max(maxAcross, across);
+            minUp = Math.min(minUp, hit.y);
+            maxUp = Math.max(maxUp, hit.y);
+        }
+        return maxAcross > -portal.getPortalWidth() / 2.0 && minAcross < portal.getPortalWidth() / 2.0
+                && maxUp > 0.0 && minUp < portal.getPortalHeight();
     }
 
     private static List<PortalTransform> findTransforms(Entity entity, Vec3d pos, List<PortalEntity> portals) {

@@ -14,6 +14,8 @@ import net.thog.bidencraft.block.BidenBlocks;
 import net.thog.bidencraft.block.entity.BidenBlockEntities;
 import net.thog.bidencraft.client.portal.PortalBodies;
 import net.thog.bidencraft.client.portal.PortalEntityRenderer;
+import net.thog.bidencraft.client.portal.PortalLight;
+import net.thog.bidencraft.client.portal.PortalSky;
 import net.thog.bidencraft.client.render.BidenRenderLayers;
 import net.thog.bidencraft.client.render.DungeonBlockModel;
 import net.thog.bidencraft.client.render.SkylineWindowRenderer;
@@ -31,6 +33,8 @@ public class BidenCraftClient implements ClientModInitializer {
                 bake.state().isOf(BidenBlocks.DUNGEON_BLOCK) ? new DungeonBlockModel(model) : model));
         EntityRendererFactories.register(BidenPortals.PORTAL, PortalEntityRenderer::new);
         ClientTickEvents.END_WORLD_TICK.register(PortalBodies::tick);
+        ClientTickEvents.END_WORLD_TICK.register(PortalLight::tick);
+        ClientTickEvents.END_WORLD_TICK.register(PortalSky::tick);
         ClientPlayNetworking.registerGlobalReceiver(PortalMovedPayload.ID, (payload, context) -> PortalBodies.onMoved(payload));
 
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {

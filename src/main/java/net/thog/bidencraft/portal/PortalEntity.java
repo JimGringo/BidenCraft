@@ -94,10 +94,13 @@ public class PortalEntity extends Entity {
     }
 
     public boolean isCrossedBy(Vec3d previous, Vec3d current) {
+        if (distanceInFront(previous) < 0.0 || distanceInFront(current) >= 0.0) return false;
+        return isWithinFrame(crossingPoint(previous, current), 0.0);
+    }
+
+    public Vec3d crossingPoint(Vec3d previous, Vec3d current) {
         double before = distanceInFront(previous);
-        double after = distanceInFront(current);
-        if (before < 0.0 || after >= 0.0) return false;
-        return isWithinFrame(previous.lerp(current, before / (before - after)), 0.0);
+        return previous.lerp(current, before / (before - distanceInFront(current)));
     }
 
     public boolean leadsTo(PortalEntity other) {
@@ -132,7 +135,7 @@ public class PortalEntity extends Entity {
             living.setBodyYaw(living.bodyYaw + yawOffset);
         }
         if (entity instanceof MobEntity mob) {
-            mob.getNavigation().stop();
+            PortalPaths.crossed(mob);
         }
         if (entity.getEntityWorld() instanceof ServerWorld) {
             PortalMovedPayload payload = PortalMovedPayload.of(entity, this);
