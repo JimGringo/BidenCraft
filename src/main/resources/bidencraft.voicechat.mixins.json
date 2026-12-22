@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "net.thog.bidencraft.mixin.voicechat",
+	"plugin": "net.thog.bidencraft.mixin.voicechat.VoicechatPortalPlugin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ServerMixin",
+		"ServerPlayerManagerMixin"
+	],
+	"client": [
+		"AudioChannelMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

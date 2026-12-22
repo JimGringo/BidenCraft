@@ -27,7 +27,8 @@
 	},
 	"mixins": [
 		"bidencraft.mixins.json",
-		"bidencraft.iris.mixins.json"
+		"bidencraft.iris.mixins.json",
+		"bidencraft.voicechat.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

@@ -30,6 +30,7 @@ public class BidenPortals {
     );
 
     public static void registerPortals() {
+        PortalHearing.register();
         PayloadTypeRegistry.playC2S().register(PortalCrossPayload.ID, PortalCrossPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(PortalMovedPayload.ID, PortalMovedPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PortalCrossPayload.ID,
