@@ -11,8 +11,8 @@ public record PortalTransform(Vec3d from, Vec3d to, int quarterTurns) {
         return new PortalTransform(from, to, Math.floorMod(turns, 4));
     }
 
-    public static Vec3d bottomCenter(BlockPos pos, Direction facing, int width) {
-        Vec3d center = Vec3d.ofBottomCenter(pos);
+    public static Vec3d frontEdge(BlockPos pos, Direction facing, int width) {
+        Vec3d center = Vec3d.ofBottomCenter(pos).offset(facing, 0.5);
         return width % 2 == 0 ? center.offset(right(facing), 0.5) : center;
     }
 

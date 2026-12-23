@@ -121,14 +121,14 @@ public class PortalRenderer {
         viewsLeft = MAX_VIEWS;
         viewsUsed = 0;
         frame++;
-        visibleLayers = renderVisible(camera, view, projection, cullProjection, null, List.of(), 0, blockOutline, tickCounter, world);
+        visibleLayers = renderVisible(camera, view, projection, cullProjection, null, List.of(), blockOutline, tickCounter, world);
         world.render(camera, view, projection, cullProjection, blockOutline && PortalAim.getPortal() == null);
         if (shaders) drawPortals(visibleLayers, camera, view);
         visibleLayers = Map.of();
     }
 
     private static Map<PortalEntity, PortalView> renderVisible(Camera camera, Matrix4f view, Matrix4f projection, Matrix4f cullProjection,
-                                                                @Nullable PortalEntity entrance, List<UUID> path, int turns, boolean blockOutline, RenderTickCounter tickCounter, WorldPass world) {
+                                                                @Nullable PortalEntity entrance, List<UUID> path, boolean blockOutline, RenderTickCounter tickCounter, WorldPass world) {
         if (path.size() >= MAX_DEPTH || viewsLeft == 0) return Map.of();
 
         Matrix4f bobbing = shaders ? new Matrix4f(view).rotate(camera.getRotation()) : new Matrix4f();
@@ -144,21 +144,18 @@ public class PortalRenderer {
             Camera portalCamera = new PortalCamera(camera, portal.getTransform());
             Matrix4f portalView = new Matrix4f(bobbing).rotate(portalCamera.getRotation().conjugate(new Quaternionf()));
             Matrix4f portalCull = cropToPortal(portal, camera.getCameraPos(), view, projection, cullProjection);
-            int portalTurns = turns + portal.getTransform().quarterTurns();
             List<UUID> portalPath = new ArrayList<>(path);
             portalPath.add(portal.getUuid());
             Map<PortalEntity, PortalView> nested =
-                    renderVisible(portalCamera, portalView, projection, portalCull, portal, portalPath, portalTurns, false, tickCounter, world);
+                    renderVisible(portalCamera, portalView, projection, portalCull, portal, portalPath, false, tickCounter, world);
 
             PortalView target = nextView();
             target.near = isNear(portal, eye);
             target.drawLayer = !target.near ? target.layer : shaders ? target.nearShaderLayer : target.nearLayer;
             viewPath = portalPath;
-            PortalSky.setViewTurns(portalTurns);
             renderView(target, portal, portalCamera, portal.getTransform().position(eye), portalView, projection, portalCull, nested,
                     blockOutline && portal == PortalAim.getPortal(), tickCounter, world);
             viewPath = List.of();
-            PortalSky.setViewTurns(0);
             layers.put(portal, target);
         }
         return layers;

@@ -17,5 +17,6 @@ public class BidenLootTableProvider extends FabricBlockLootTableProvider {
         addDrop(BidenBlocks.MUDDY_DIRT);
         addDrop(BidenBlocks.SKYLINE_WINDOW);
         addDrop(BidenBlocks.DUNGEON_BLOCK);
+        addDrop(BidenBlocks.PHANTOM_BLOCK);
     }
 }

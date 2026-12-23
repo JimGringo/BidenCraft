@@ -12,6 +12,7 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.memory.ObjectAllocator;
 import net.minecraft.util.math.Vec3d;
+import net.thog.bidencraft.client.fog.MeatFogRenderer;
 import net.thog.bidencraft.client.portal.PortalCrossing;
 import net.thog.bidencraft.client.portal.PortalRenderer;
 import org.joml.Matrix4f;
@@ -85,5 +86,11 @@ public abstract class GameRendererPortalMixin {
                                           GpuBufferSlice fog, Vector4f fogColor, boolean sky, Operation<Void> original) {
         PortalRenderer.render(camera, view, projection, cullProjection, blockOutline, tickCounter,
                 (c, v, p, cull, outline) -> original.call(worldRenderer, allocator, tickCounter, outline, c, v, p, cull, fog, fogColor, sky));
+        MeatFogRenderer.drawFog(projection, tickCounter.getTickProgress(true));
+    }
+
+    @Inject(method = "renderWorld", at = @At("TAIL"))
+    private void bidencraft$coverHand(RenderTickCounter tickCounter, CallbackInfo ci) {
+        MeatFogRenderer.drawCover(tickCounter.getTickProgress(true));
     }
 }

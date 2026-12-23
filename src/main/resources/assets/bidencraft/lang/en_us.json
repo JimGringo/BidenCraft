@@ -6,10 +6,12 @@
   "block.bidencraft.hot_dog_meat_block": "Hot Dog Meat Block",
   "block.bidencraft.skyline_window": "Skyline Window",
   "block.bidencraft.dungeon_block": "Dungeon Block",
+  "block.bidencraft.phantom_block": "Phantom Block",
 
   "item.bidencraft.hot_dog_with_mustard": "Hot Dog with Mustard",
 
   "effect.bidencraft.hotdogsinking": "Dogged Up",
+  "effect.bidencraft.true_sight": "True Sight",
 
   "itemgroup.bidencraft.biden_blocks": "Biden Blocks",
   "itemgroup.bidencraft.biden_items": "Bidems",

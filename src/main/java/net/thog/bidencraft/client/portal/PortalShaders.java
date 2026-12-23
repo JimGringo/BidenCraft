@@ -14,12 +14,8 @@ public class PortalShaders {
     public static final String CLIP_UNIFORM = "bidencraft_portalClip";
     public static final String OPENING_UNIFORM = "bidencraft_portalOpening";
 
-    public static final String SUN_TURN_UNIFORM = "bidencraft_sunTurn";
-
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
     private static final Pattern MAIN = Pattern.compile("void\\s+main\\s*\\(\\s*(void)?\\s*\\)\\s*\\{");
-    private static final Pattern VIEW_UNIFORM = Pattern.compile("uniform\\s+mat4\\s+gbufferModelView\\s*;");
-    private static final Pattern SUN_VECTOR = Pattern.compile("gbufferModelView\\s*\\*\\s*(?=vec4\\s*\\(\\s*vec3\\s*\\(\\s*-\\s*sin\\s*\\()");
     private static Vector4f clip = new Vector4f(0.0F, 0.0F, 0.0F, 1.0F);
     private static Matrix4f opening = new Matrix4f();
 
@@ -49,15 +45,6 @@ public class PortalShaders {
                 2.0F * plane.y / height,
                 2.0F * plane.z,
                 plane.w - plane.x - plane.y - plane.z);
-    }
-
-    public static String turnSun(String source) {
-        if (!VIEW_UNIFORM.matcher(source).find()) return source;
-
-        Matcher sun = SUN_VECTOR.matcher(source);
-        if (!sun.find()) return source;
-        return VIEW_UNIFORM.matcher(sun.replaceAll("gbufferModelView * " + SUN_TURN_UNIFORM + " * "))
-                .replaceFirst("uniform mat4 gbufferModelView;\nuniform mat4 " + SUN_TURN_UNIFORM + ";");
     }
 
     public static String addClip(String program, String fragment) {

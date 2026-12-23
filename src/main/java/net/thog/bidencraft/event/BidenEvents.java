@@ -4,11 +4,10 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.world.Heightmap;
+import net.minecraft.util.math.Vec3d;
 import net.thog.bidencraft.block.custom.HotDogMeatBlock;
 import net.thog.bidencraft.dimension.BidenDimensions;
+import net.thog.bidencraft.dimension.HotDogiaSpawn;
 import net.thog.bidencraft.entity.player.InHotDogBlock;
 
 import java.util.HashMap;
@@ -30,7 +29,12 @@ public class BidenEvents {
                     int t = ticksInside.getOrDefault(id, 0) + 1;
                     ticksInside.put(id, t);
 
-                    if ((t == REQUIRED_TICKS) && !(player.isCreative() || player.isSpectator())){
+                    if (t < REQUIRED_TICKS && t % 10 == 1 && !player.isSpectator()) {
+                        ServerWorld dimension = server.getWorld(BidenDimensions.BIDEN_LEVEL_KEY);
+                        if (dimension != null) HotDogiaSpawn.preload(dimension);
+                    }
+
+                    if ((t == REQUIRED_TICKS) && !player.isSpectator()){
                         teleportToHotDogDimension(player);
                     }
 
@@ -54,16 +58,14 @@ public class BidenEvents {
         }
         player.clearStatusEffects();
 
-        BlockPos spawn = dimension.getSpawnPoint().getPos();
-        dimension.getChunk(ChunkSectionPos.getSectionCoord(spawn.getX()), ChunkSectionPos.getSectionCoord(spawn.getZ()));
-        int y = dimension.getTopY(Heightmap.Type.MOTION_BLOCKING, spawn.getX(), spawn.getZ());
+        Vec3d spawn = HotDogiaSpawn.getPosition(dimension);
 //        Vec3d targetPos = Vec3d.ofCenter(dimension.getSpawnPoint().getPos());
 
         player.teleport(
                 dimension,
-                spawn.getX() + 0.5,
-                y,
-                spawn.getZ() + 0.5,
+                spawn.x,
+                spawn.y,
+                spawn.z,
                 Set.of(),
                 player.getYaw(),
                 player.getPitch(),

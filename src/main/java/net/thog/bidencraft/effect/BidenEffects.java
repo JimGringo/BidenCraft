@@ -11,6 +11,8 @@ import net.thog.bidencraft.BidenCraft;
 public class BidenEffects {
     public static final RegistryEntry<StatusEffect> SinkInHotDog = registerStatusEffect("hotdogsinking",
             new HotDogSinkingEffect(StatusEffectCategory.NEUTRAL, 0x36ebab));
+    public static final RegistryEntry<StatusEffect> TRUE_SIGHT = registerStatusEffect("true_sight",
+            new TrueSightEffect(StatusEffectCategory.BENEFICIAL, 0xb79cf2));
 
     private static RegistryEntry<StatusEffect> registerStatusEffect(String name, StatusEffect statusEffect){
         return Registry.registerReference(Registries.STATUS_EFFECT, Identifier.of(BidenCraft.MOD_ID, name), statusEffect);

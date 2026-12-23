@@ -15,6 +15,7 @@ import net.minecraft.util.Identifier;
 import net.thog.bidencraft.BidenCraft;
 import net.thog.bidencraft.block.custom.DungeonBlock;
 import net.thog.bidencraft.block.custom.HotDogMeatBlock;
+import net.thog.bidencraft.block.custom.PhantomBlock;
 import net.thog.bidencraft.block.custom.SkylineWindowBlock;
 
 import java.util.function.Function;
@@ -58,6 +59,14 @@ public class BidenBlocks {
             .luminance(state -> state.get(DungeonBlock.LIGHT))
             .suffocates(DungeonBlock::suffocates)
             .blockVision(DungeonBlock::blocksVision)
+    );
+
+    public static final Block PHANTOM_BLOCK = registerBlock("phantom_block", PhantomBlock::new, AbstractBlock.Settings.create()
+            .strength(-1)
+            .nonOpaque()
+            .luminance(state -> state.get(DungeonBlock.LIGHT))
+            .suffocates(Blocks::never)
+            .blockVision(Blocks::never)
     );
 
     private static Block registerBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {

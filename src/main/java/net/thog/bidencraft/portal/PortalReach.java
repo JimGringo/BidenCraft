@@ -15,6 +15,7 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 public class PortalReach {
+    private static final double SURFACE = 0.001;
 
     public static List<PortalEntity> findNear(World world, Box box) {
         return world.getEntitiesByClass(PortalEntity.class, box, portal -> true);
@@ -37,6 +38,7 @@ public class PortalReach {
 
     public static boolean isInFrontOf(PortalEntity portal, HitResult hit, Vec3d from, Vec3d to) {
         return hit.getType() != HitResult.Type.MISS
+                && portal.distanceInFront(hit.getPos()) > SURFACE
                 && from.squaredDistanceTo(hit.getPos()) < from.squaredDistanceTo(portal.crossingPoint(from, to));
     }
 
@@ -44,7 +46,11 @@ public class PortalReach {
         PortalEntity portal = findCrossed(world, from, to);
         if (portal == null || isInFrontOf(portal, direct, from, to)) return direct;
         PortalTransform transform = portal.getTransform();
-        return raycast.apply(transform.position(portal.crossingPoint(from, to)), transform.position(to));
+        return raycast.apply(exitPoint(portal, from, to), transform.position(to));
+    }
+
+    public static Vec3d exitPoint(PortalEntity portal, Vec3d from, Vec3d to) {
+        return portal.getTransform().position(portal.crossingPoint(from, to)).offset(portal.getDestinationFacing(), SURFACE);
     }
 
     public static boolean canReach(PlayerEntity player, BlockPos pos, double range) {

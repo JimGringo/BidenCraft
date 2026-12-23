@@ -1,4 +1,5 @@
 // 1.21.11	-999999999-01-01T00:00:00	BidenCraft/Block Loot Tables
 b311f138a5bff1adab3f0d17d4295b32663cdb0d data/bidencraft/loot_table/blocks/dungeon_block.json
 cc0fcf6b204bc32394e813990c0b068ecbbb5190 data/bidencraft/loot_table/blocks/muddy_dirt.json
+7002202563a1b616d85e1c646748ec2e2c2a814e data/bidencraft/loot_table/blocks/phantom_block.json
 33626c709c6d2e9516bd0025774b2accfa4088eb data/bidencraft/loot_table/blocks/skyline_window.json

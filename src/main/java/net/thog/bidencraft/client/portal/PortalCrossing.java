@@ -48,7 +48,6 @@ public class PortalCrossing {
     private static void cross(ClientPlayerEntity player, PortalEntity portal) {
         PortalBodies.carry(player, portal);
         PortalViewStates.crossed(portal.getUuid());
-        PortalSky.crossed(portal.getTransform().quarterTurns());
         PortalSounds.crossed(portal);
         float yawOffset = portal.getTransform().yawOffset();
         player.renderYaw += yawOffset;

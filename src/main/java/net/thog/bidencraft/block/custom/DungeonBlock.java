@@ -29,7 +29,7 @@ public class DungeonBlock extends BlockWithEntity {
 
     public DungeonBlock(Settings settings) {
         super(settings);
-        setDefaultState(getDefaultState().with(LIGHT, 0).with(OPACITY, 15));
+        setDefaultState(withLook(getDefaultState(), null));
     }
 
     @Override
@@ -50,7 +50,7 @@ public class DungeonBlock extends BlockWithEntity {
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                          PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!player.isCreative() || !(stack.getItem() instanceof BlockItem item) || item.getBlock() == this) {
+        if (!player.isCreative() || !(stack.getItem() instanceof BlockItem item) || item.getBlock() instanceof DungeonBlock) {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         }
         if (item.getBlock().getDefaultState().getRenderType() != BlockRenderType.MODEL) {
@@ -108,10 +108,14 @@ public class DungeonBlock extends BlockWithEntity {
     private void copy(World world, BlockPos pos, BlockState state, @Nullable BlockState mimic) {
         if (world.isClient() || !(world.getBlockEntity(pos) instanceof DungeonBlockEntity dungeonBlock)) return;
 
-        world.setBlockState(pos, state
-                .with(LIGHT, mimic == null ? 0 : mimic.getLuminance())
-                .with(OPACITY, mimic == null ? 15 : mimic.getOpacity()));
+        world.setBlockState(pos, withLook(state, mimic));
         dungeonBlock.setMimic(mimic);
+    }
+
+    protected BlockState withLook(BlockState state, @Nullable BlockState mimic) {
+        return state
+                .with(LIGHT, mimic == null ? 0 : mimic.getLuminance())
+                .with(OPACITY, mimic == null ? 15 : mimic.getOpacity());
     }
 
     @Override

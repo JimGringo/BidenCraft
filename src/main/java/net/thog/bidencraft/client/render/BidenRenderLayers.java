@@ -1,8 +1,11 @@
 package net.thog.bidencraft.client.render;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gl.UniformType;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderSetup;
 import net.minecraft.client.render.VertexFormats;
@@ -55,6 +58,21 @@ public class BidenRenderLayers {
                     .withLocation(Identifier.of(BidenCraft.MOD_ID, "pipeline/portal_near_shader"))
                     .withShaderDefine("PORTAL_NEAR")
                     .withShaderDefine("BEHIND_HAND")
+                    .build()
+    );
+
+    public static final RenderPipeline MEAT_FOG_PIPELINE = RenderPipelines.register(
+            RenderPipeline.builder()
+                    .withLocation(Identifier.of(BidenCraft.MOD_ID, "pipeline/meat_fog"))
+                    .withVertexShader("core/screenquad")
+                    .withFragmentShader(Identifier.of(BidenCraft.MOD_ID, "core/meat_fog"))
+                    .withUniform("MeatFog", UniformType.UNIFORM_BUFFER)
+                    .withSampler("DepthSampler")
+                    .withBlend(BlendFunction.TRANSLUCENT)
+                    .withColorWrite(true, false)
+                    .withDepthWrite(false)
+                    .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+                    .withVertexFormat(VertexFormats.EMPTY, VertexFormat.DrawMode.TRIANGLES)
                     .build()
     );
 

@@ -79,9 +79,11 @@ public class PortalLight {
         LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
         Long2IntMap reached = new Long2IntOpenHashMap();
         for (Vec3d center : openingCells(portal)) {
-            long to = BlockPos.ofFloored(transform.position(center)).asLong();
+            BlockPos exit = BlockPos.ofFloored(transform.position(center.offset(portal.getFacing(), -1.0)));
+            long to = exit.asLong();
             opening.add(to);
-            int level = world.getLightLevel(LightType.BLOCK, BlockPos.ofFloored(center));
+            int level = world.getLightLevel(LightType.BLOCK, BlockPos.ofFloored(center))
+                    - Math.max(1, world.getBlockState(exit).getOpacity());
             if (level > 0) {
                 reached.put(to, level);
                 queue.enqueue(to);
@@ -106,8 +108,8 @@ public class PortalLight {
 
     private static void lightRim(ClientWorld world, PortalEntity portal, Long2IntMap levels, Long2IntMap rims) {
         for (Vec3d center : openingCells(portal)) {
-            BlockPos front = BlockPos.ofFloored(center).offset(portal.getFacing());
-            BlockPos behind = BlockPos.ofFloored(portal.getTransform().position(center)).offset(portal.getDestinationFacing().getOpposite());
+            BlockPos front = BlockPos.ofFloored(center);
+            BlockPos behind = BlockPos.ofFloored(portal.getTransform().position(center));
             int level = Math.max(world.getLightLevel(LightType.BLOCK, front), levels.get(front.asLong()));
             if (level > 0 && !world.getBlockState(behind).isOpaqueFullCube()) rims.mergeInt(behind.asLong(), level, Math::max);
         }
@@ -115,10 +117,11 @@ public class PortalLight {
 
     private static List<Vec3d> openingCells(PortalEntity portal) {
         Direction right = PortalTransform.right(portal.getFacing());
+        Vec3d front = portal.getEntityPos().offset(portal.getFacing(), 0.5);
         List<Vec3d> cells = new ArrayList<>();
         for (int across = 0; across < portal.getPortalWidth(); across++) {
             for (int up = 0; up < portal.getPortalHeight(); up++) {
-                cells.add(portal.getEntityPos().offset(right, across - (portal.getPortalWidth() - 1) / 2.0).add(0.0, up + 0.5, 0.0));
+                cells.add(front.offset(right, across - (portal.getPortalWidth() - 1) / 2.0).add(0.0, up + 0.5, 0.0));
             }
         }
         return cells;

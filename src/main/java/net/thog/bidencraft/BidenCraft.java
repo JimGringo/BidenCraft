@@ -4,6 +4,8 @@ import net.fabricmc.api.ModInitializer;
 import net.thog.bidencraft.block.BidenBlocks;
 import net.thog.bidencraft.block.entity.BidenBlockEntities;
 import net.thog.bidencraft.command.BidenCommands;
+import net.thog.bidencraft.dimension.HotDogiaInventory;
+import net.thog.bidencraft.dimension.HotDogiaSpawn;
 import net.thog.bidencraft.effect.BidenEffects;
 import net.thog.bidencraft.event.BidenEvents;
 import net.thog.bidencraft.item.BidenItemGroups;
@@ -27,6 +29,8 @@ public class BidenCraft implements ModInitializer {
 		BidenPortals.registerPortals();
 		BidenCommands.registerCommands();
 		BidenEvents.registerBidenEvents();
+		HotDogiaInventory.register();
+		HotDogiaSpawn.register();
 		BidenSounds.registerSounds();
 	}
 }

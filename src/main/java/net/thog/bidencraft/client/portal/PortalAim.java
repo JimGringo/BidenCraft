@@ -37,7 +37,7 @@ public class PortalAim {
         }
 
         PortalTransform transform = portal.getTransform();
-        Vec3d from = transform.position(portal.crossingPoint(eye, end));
+        Vec3d from = PortalReach.exitPoint(portal, eye, end);
         Vec3d to = transform.position(end);
         BlockHitResult hit = player.getEntityWorld().raycast(
                 new RaycastContext(from, to, RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, camera));

@@ -45,7 +45,7 @@ public class PortalEntity extends Entity {
         portal.dataTracker.set(DESTINATION_FACING, destinationFacing);
         portal.dataTracker.set(WIDTH, width);
         portal.dataTracker.set(HEIGHT, height);
-        portal.refreshPositionAndAngles(PortalTransform.bottomCenter(pos, facing, width), 0.0F, 0.0F);
+        portal.refreshPositionAndAngles(PortalTransform.frontEdge(pos, facing, width), 0.0F, 0.0F);
         return portal;
     }
 
@@ -75,7 +75,7 @@ public class PortalEntity extends Entity {
     }
 
     public Vec3d getDestinationCenter() {
-        return PortalTransform.bottomCenter(this.dataTracker.get(DESTINATION), getDestinationFacing(), getPortalWidth());
+        return PortalTransform.frontEdge(this.dataTracker.get(DESTINATION), getDestinationFacing(), getPortalWidth());
     }
 
     public PortalTransform getTransform() {
@@ -194,6 +194,12 @@ public class PortalEntity extends Entity {
         this.dataTracker.set(DESTINATION_FACING, view.read("destination_facing", Direction.CODEC).orElse(Direction.NORTH));
         this.dataTracker.set(WIDTH, view.getInt("width", 1));
         this.dataTracker.set(HEIGHT, view.getInt("height", 2));
+        moveToFrontEdge();
+    }
+
+    private void moveToFrontEdge() {
+        double depth = getEntityPos().getComponentAlongAxis(getFacing().getAxis());
+        if (Math.abs(depth - Math.floor(depth) - 0.5) < 0.01) setPosition(getEntityPos().offset(getFacing(), 0.5));
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
@@ -22,6 +23,14 @@ public class BidenDimensions {
             Identifier.of(BidenCraft.MOD_ID, "hotdogia"));
     public static final RegistryKey<DimensionType> BIDEN_DIM_TYPE = RegistryKey.of(RegistryKeys.DIMENSION_TYPE,
             Identifier.of(BidenCraft.MOD_ID, "hotdogia_type"));
+
+    public static boolean isHotDogia(World world) {
+        return world.getRegistryKey() == BIDEN_LEVEL_KEY;
+    }
+
+    public static boolean isRestricted(World world, GameMode mode) {
+        return isHotDogia(world) && mode.isSurvivalLike();
+    }
 
     public static void bootstrapType(Registerable<DimensionType> context) {
         EnvironmentAttributeMap attributes = EnvironmentAttributeMap.builder()

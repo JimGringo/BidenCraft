@@ -17,6 +17,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import net.thog.bidencraft.block.custom.DungeonBlock;
+import net.thog.bidencraft.block.custom.PhantomBlock;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
@@ -37,6 +38,8 @@ public class DungeonBlockModel extends WrapperBlockStateModel {
     @Override
     public void emitQuads(QuadEmitter emitter, BlockRenderView world, BlockPos pos, BlockState state, Random random,
                           Predicate<@Nullable Direction> cullTest) {
+        if (state.getBlock() instanceof PhantomBlock && PhantomBlock.isSeenThrough()) return;
+
         BlockState mimic = DungeonBlock.getMimic(world, pos);
         BlockStateModel model = mimic == null ? null : getModel(mimic);
         if (model == null || !hasQuads(model)) {
@@ -50,7 +53,7 @@ public class DungeonBlockModel extends WrapperBlockStateModel {
             if (quad.renderLayer() == null || quad.renderLayer() == ownLayer) quad.renderLayer(mimicLayer);
             return true;
         });
-        model.emitQuads(emitter, world, pos, mimic, random, side -> side != null && isHidden(world, pos, mimic, side));
+        model.emitQuads(emitter, world, pos, mimic, random, side -> side != null && isHidden(world, pos, state, mimic, side));
         emitter.popTransform();
     }
 
@@ -66,10 +69,13 @@ public class DungeonBlockModel extends WrapperBlockStateModel {
         return mimic == null ? super.particleSprite(world, pos, state) : getModel(mimic).particleSprite(world, pos, mimic);
     }
 
-    private static boolean isHidden(BlockRenderView world, BlockPos pos, BlockState mimic, Direction side) {
+    private static boolean isHidden(BlockRenderView world, BlockPos pos, BlockState state, BlockState mimic, Direction side) {
         BlockPos neighborPos = pos.offset(side);
-        BlockState neighborMimic = DungeonBlock.getMimic(world, neighborPos);
-        return !Block.shouldDrawSide(mimic, neighborMimic == null ? world.getBlockState(neighborPos) : neighborMimic, side);
+        BlockState neighbor = world.getBlockState(neighborPos);
+        if (!(neighbor.getBlock() instanceof PhantomBlock) || state.getBlock() instanceof PhantomBlock) {
+            neighbor = DungeonBlock.getLook(world, neighborPos, neighbor);
+        }
+        return !Block.shouldDrawSide(mimic, neighbor, side);
     }
 
     private static boolean hasQuads(BlockStateModel model) {

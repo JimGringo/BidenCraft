@@ -11,6 +11,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.thog.bidencraft.block.custom.DungeonBlock;
+import net.thog.bidencraft.block.custom.PhantomBlock;
 import net.thog.bidencraft.portal.PortalEntity;
 import net.thog.bidencraft.portal.PortalTransform;
 import org.jspecify.annotations.Nullable;
@@ -77,21 +78,23 @@ public class PortalOcclusion {
     }
 
     private static boolean isWall(World world, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof PhantomBlock && PhantomBlock.isSeenThrough()) return false;
         if (state.getBlock() instanceof DungeonBlock) state = DungeonBlock.getLook(world, pos, state);
         return state.isOpaqueFullCube();
     }
 
     private static boolean isBeyond(PortalEntity entrance, BlockPos pos) {
         Direction facing = entrance.getDestinationFacing();
-        return Vec3d.ofCenter(pos).subtract(entrance.getDestinationCenter()).dotProduct(Vec3d.of(facing.getVector())) > -0.5;
+        return Vec3d.ofCenter(pos).subtract(entrance.getDestinationCenter()).dotProduct(Vec3d.of(facing.getVector())) > 0.0;
     }
 
-    private static List<BlockPos> openingCells(Vec3d bottomCenter, Direction facing, PortalEntity size) {
+    private static List<BlockPos> openingCells(Vec3d edge, Direction facing, PortalEntity size) {
         Direction right = PortalTransform.right(facing);
+        Vec3d front = edge.offset(facing, 0.5);
         List<BlockPos> cells = new ArrayList<>();
         for (int across = 0; across < size.getPortalWidth(); across++) {
             for (int up = 0; up < size.getPortalHeight(); up++) {
-                cells.add(BlockPos.ofFloored(bottomCenter.offset(right, across - (size.getPortalWidth() - 1) / 2.0).add(0.0, up + 0.5, 0.0)));
+                cells.add(BlockPos.ofFloored(front.offset(right, across - (size.getPortalWidth() - 1) / 2.0).add(0.0, up + 0.5, 0.0)));
             }
         }
         return cells;
